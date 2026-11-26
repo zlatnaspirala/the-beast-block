@@ -154,6 +154,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.style.touchAction = 'none';
     container.appendChild(renderer.domElement);
 
     const handleContextLost = (e: Event) => {
@@ -251,7 +252,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     // Ghost preview mesh for upcoming cube placement
     const ghostGroup = new THREE.Group();
     const ghostMat = new THREE.MeshStandardMaterial({
-      color: '#f59e0b',
+      color: '#84cc16',
       roughness: 0.4,
       metalness: 0.1,
       transparent: true,
@@ -260,7 +261,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     });
     const ghostMesh = new THREE.Mesh(unitCubeGeo, ghostMat);
     const ghostEdgeMat = new THREE.LineBasicMaterial({
-      color: '#fbbf24',
+      color: '#bef264',
       transparent: true,
       opacity: 0.92,
     });
@@ -485,10 +486,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         mat.color.set(meta.colorHex);
         mat.transparent = meta.opacity < 1;
         mat.opacity = meta.opacity;
-        mat.emissive.set(isSelected ? '#f59e0b' : '#000000');
-        mat.emissiveIntensity = isSelected ? 0.28 : 0;
+        mat.emissive.set(isSelected ? '#84cc16' : '#000000');
+        mat.emissiveIntensity = isSelected ? 0.3 : 0;
 
-        edgeMat.color.set(isSelected ? '#fbbf24' : meta.edgeHex);
+        edgeMat.color.set(isSelected ? '#bef264' : meta.edgeHex);
         edgeMat.opacity = isSelected ? 1 : 0.7;
       }
 
@@ -596,17 +597,25 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       }
 
       if (mode === 'drag') {
-        // Left mouse paints continuously; right-drag orbits; middle pans
+        // Left mouse / 1-finger touch paints continuously; right-drag / 2-finger orbits & zooms
         orbitControls.mouseButtons = {
           LEFT: null as unknown as THREE.MOUSE,
           MIDDLE: THREE.MOUSE.PAN,
           RIGHT: THREE.MOUSE.ROTATE,
+        };
+        orbitControls.touches = {
+          ONE: null as unknown as THREE.TOUCH,
+          TWO: THREE.TOUCH.DOLLY_PAN,
         };
       } else {
         orbitControls.mouseButtons = {
           LEFT: THREE.MOUSE.ROTATE,
           MIDDLE: THREE.MOUSE.DOLLY,
           RIGHT: THREE.MOUSE.PAN,
+        };
+        orbitControls.touches = {
+          ONE: THREE.TOUCH.ROTATE,
+          TWO: THREE.TOUCH.DOLLY_PAN,
         };
       }
 
@@ -829,7 +838,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         'XYZ'
       );
       mesh.scale.set(item.scale[0], item.scale[1], item.scale[2]);
-      const edgeMat = new THREE.LineBasicMaterial({ color: '#fbbf24' });
+      const edgeMat = new THREE.LineBasicMaterial({ color: '#bef264' });
       const edges = new THREE.LineSegments(unitEdgesGeo, edgeMat);
       mesh.add(edges);
       dragStrokePreviewGroup.add(mesh);
@@ -967,7 +976,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       const dx = e.clientX - pointerDownScreen.x;
       const dy = e.clientY - pointerDownScreen.y;
       const movedPx = Math.hypot(dx, dy);
-      if (movedPx > 5) return; // Ignore orbit drags
+      const tapThreshold = e.pointerType === 'touch' ? 12 : 5;
+      if (movedPx > tapThreshold) return; // Ignore orbit drags
 
       const mode = drawModeRef.current;
       const res = computeRaycastTarget(e.clientX, e.clientY, null);

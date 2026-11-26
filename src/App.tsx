@@ -53,7 +53,9 @@ export default function App() {
   });
 
   const [hudCollapsed, setHudCollapsed] = useState(false);
-  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [inspectorOpen, setInspectorOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
   const [inspectorTab, setInspectorTab] = useState<'config' | 'selected' | 'history'>('config');
   const [jsonModalOpen, setJsonModalOpen] = useState(false);
   const [cameraPresetRequest, setCameraPresetRequest] = useState<{
@@ -409,7 +411,7 @@ export default function App() {
   const lastRedoLabel = redoStack[redoStack.length - 1]?.label;
 
   return (
-    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#0e1015] text-slate-100">
+    <div className="relative flex h-dvh w-screen flex-col overflow-hidden bg-[#0e1015] text-lime-300">
       <TopBar
         volumeCount={volumes.length}
         canUndo={canUndo}
@@ -446,7 +448,7 @@ export default function App() {
         />
 
         {/* Subtle 1-line control hint */}
-        <div className="pointer-events-none fixed left-4 top-16 z-10 hidden sm:block rounded border border-white/8 bg-[#13161e]/85 px-2.5 py-1 text-[11px] text-slate-300">
+        <div className="pointer-events-none fixed left-4 top-16 z-10 hidden sm:block rounded border border-lime-400/15 bg-[#13161e]/85 px-2.5 py-1 text-[11px] text-lime-300">
           {interactionHint}
         </div>
 
@@ -465,6 +467,7 @@ export default function App() {
           onDeleteSelected={handleDeleteVolume}
           onUndo={handleUndo}
           onRedo={handleRedo}
+          onCloseMobile={() => setInspectorOpen(false)}
         />
 
         <ToolDock

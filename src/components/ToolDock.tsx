@@ -40,26 +40,26 @@ const DRAW_MODES: Array<{ id: DrawMode; label: string; hint: string; icon: React
   },
   {
     id: 'drag',
-    label: 'Drag Draw',
-    hint: 'Hold left mouse & move to paint cubes',
+    label: 'Drag',
+    hint: 'Hold & move to paint cubes',
     icon: <Paintbrush className="h-3.5 w-3.5" />,
   },
   {
     id: 'hover',
-    label: 'Move Draw',
-    hint: 'Move mouse over grid to paint (Space to pause)',
+    label: 'Move',
+    hint: 'Move pointer over grid to paint (Space to pause)',
     icon: <Sparkles className="h-3.5 w-3.5" />,
   },
   {
     id: 'select',
     label: 'Transform',
-    hint: 'Click cube to select & move/rotate/scale',
+    hint: 'Tap/click cube to select & move/rotate/scale',
     icon: <Move className="h-3.5 w-3.5" />,
   },
   {
     id: 'erase',
     label: 'Erase',
-    hint: 'Click cube to remove',
+    hint: 'Tap/click cube to remove',
     icon: <Eraser className="h-3.5 w-3.5" />,
   },
 ];
@@ -96,17 +96,17 @@ export const ToolDock: React.FC<ToolDockProps> = ({
 }) => {
   return (
     <div
-      className="pointer-events-none fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center transition-transform duration-200 ease-out"
+      className="pointer-events-none fixed bottom-2 sm:bottom-4 left-1/2 z-20 flex w-[calc(100vw-16px)] sm:w-auto flex-col items-center transition-transform duration-200 ease-out"
       style={{
-        transform: collapsed ? 'translate(-50%, calc(100% - 28px))' : 'translate(-50%, 0)',
-        maxWidth: 'min(980px, 95vw)',
+        transform: collapsed ? 'translate(-50%, calc(100% - 26px))' : 'translate(-50%, 0)',
+        maxWidth: 'min(980px, calc(100vw - 16px))',
       }}
     >
       {/* Collapse Handle */}
       <button
         type="button"
         onClick={onToggleCollapse}
-        className="pointer-events-auto inline-flex items-center gap-1.5 rounded-t-md border border-b-0 border-white/10 bg-[#151922]/95 px-3 py-1 text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer whitespace-nowrap"
+        className="pointer-events-auto inline-flex items-center gap-1.5 rounded-t-md border border-b-0 border-lime-400/20 bg-[#151922]/95 px-3 py-1 text-[11px] font-medium text-lime-300 hover:text-lime-200 cursor-pointer whitespace-nowrap"
       >
         {collapsed ? (
           <>
@@ -121,10 +121,10 @@ export const ToolDock: React.FC<ToolDockProps> = ({
         )}
       </button>
 
-      {/* Main Unified Dock */}
-      <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#151922]/95 p-2 shadow-2xl">
+      {/* Main Unified Dock (horizontally scrollable single row on mobile) */}
+      <div className="pointer-events-auto flex w-full sm:w-auto flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar rounded-lg border border-lime-400/20 bg-[#151922]/95 p-1.5 sm:p-2 shadow-2xl">
         {/* Draw & Tool Mode */}
-        <div className="flex items-center gap-1 rounded-md bg-[#0e1015] p-1">
+        <div className="flex items-center gap-1 rounded-md bg-[#0e1015] p-1 shrink-0">
           {DRAW_MODES.map((m) => {
             const active = drawMode === m.id;
             return (
@@ -133,12 +133,12 @@ export const ToolDock: React.FC<ToolDockProps> = ({
                 type="button"
                 title={m.hint}
                 onClick={() => onChangeDrawMode(m.id)}
-                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex min-h-[38px] sm:min-h-[32px] items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? m.id === 'erase'
-                      ? 'bg-rose-500/20 text-rose-200'
-                      : 'bg-amber-500 text-slate-950 font-semibold'
-                    : 'text-slate-300 hover:bg-white/6 hover:text-white'
+                      ? 'bg-rose-500/25 text-rose-200'
+                      : 'bg-lime-400 text-slate-950 font-semibold'
+                    : 'text-lime-300 hover:bg-lime-400/10 hover:text-lime-200'
                 }`}
               >
                 {m.icon}
@@ -154,28 +154,28 @@ export const ToolDock: React.FC<ToolDockProps> = ({
             type="button"
             onClick={onToggleHoverPause}
             title="Pause/Resume Move Draw (Space)"
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`inline-flex min-h-[38px] sm:min-h-[32px] items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               hoverDrawPaused
-                ? 'border-amber-500/40 bg-amber-500/15 text-amber-200'
-                : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
+                ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
+                : 'border-lime-400/40 bg-lime-400/15 text-lime-200'
             }`}
           >
             {hoverDrawPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-            <span>{hoverDrawPaused ? 'Paused (Space)' : 'Drawing (Space)'}</span>
+            <span>{hoverDrawPaused ? 'Paused' : 'Drawing'}</span>
           </button>
         )}
 
         {/* Gizmo mode when Transform/Select is active */}
         {drawMode === 'select' && (
-          <div className="flex items-center gap-1 rounded-md bg-[#0e1015] p-1">
+          <div className="flex items-center gap-1 rounded-md bg-[#0e1015] p-1 shrink-0">
             <button
               type="button"
               onClick={() => onChangeGizmoMode('translate')}
               title="Move (G)"
-              className={`inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[38px] sm:min-h-[32px] items-center gap-1 rounded px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                 gizmoMode === 'translate'
-                  ? 'bg-white/15 text-white'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-lime-400/20 text-lime-200'
+                  : 'text-lime-400/75 hover:text-lime-200'
               }`}
             >
               <Move className="h-3.5 w-3.5" />
@@ -185,10 +185,10 @@ export const ToolDock: React.FC<ToolDockProps> = ({
               type="button"
               onClick={() => onChangeGizmoMode('rotate')}
               title="Rotate (R)"
-              className={`inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[38px] sm:min-h-[32px] items-center gap-1 rounded px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                 gizmoMode === 'rotate'
-                  ? 'bg-white/15 text-white'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-lime-400/20 text-lime-200'
+                  : 'text-lime-400/75 hover:text-lime-200'
               }`}
             >
               <RotateCw className="h-3.5 w-3.5" />
@@ -198,10 +198,10 @@ export const ToolDock: React.FC<ToolDockProps> = ({
               type="button"
               onClick={() => onChangeGizmoMode('scale')}
               title="Scale (S)"
-              className={`inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[38px] sm:min-h-[32px] items-center gap-1 rounded px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                 gizmoMode === 'scale'
-                  ? 'bg-white/15 text-white'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-lime-400/20 text-lime-200'
+                  : 'text-lime-400/75 hover:text-lime-200'
               }`}
             >
               <Maximize2 className="h-3.5 w-3.5" />
@@ -211,28 +211,28 @@ export const ToolDock: React.FC<ToolDockProps> = ({
         )}
 
         {/* Grid & Snap Step */}
-        <div className="flex items-center gap-1 rounded-md bg-[#0e1015] p-1">
+        <div className="flex items-center gap-1 rounded-md bg-[#0e1015] p-1 shrink-0">
           <button
             type="button"
             onClick={onToggleGrid}
             title="Toggle Ground Grid"
-            className={`inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
-              showGrid ? 'bg-white/12 text-white' : 'text-slate-400 hover:text-white'
+            className={`inline-flex min-h-[38px] sm:min-h-[32px] items-center gap-1 rounded px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+              showGrid ? 'bg-lime-400/15 text-lime-200' : 'text-lime-400/60 hover:text-lime-200'
             }`}
           >
             <Grid3x3 className="h-3.5 w-3.5" />
             <span>Grid</span>
           </button>
-          <span className="px-1 text-[11px] text-slate-500 whitespace-nowrap">Snap</span>
+          <span className="px-1 text-[11px] text-lime-400/70 whitespace-nowrap">Snap</span>
           {SNAP_STEPS.map((s) => (
             <button
               key={s.label}
               type="button"
               onClick={() => onChangeSnapStep(s.value)}
-              className={`rounded px-2 py-1.5 text-xs font-mono-tabular transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[38px] sm:min-h-[32px] rounded px-2 py-1.5 text-xs font-mono-tabular transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 snapStep === s.value
-                  ? 'bg-white/15 text-amber-300 font-semibold'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-lime-400/20 text-lime-200 font-semibold'
+                  : 'text-lime-400/70 hover:text-lime-200'
               }`}
             >
               {s.label}
@@ -241,13 +241,13 @@ export const ToolDock: React.FC<ToolDockProps> = ({
         </div>
 
         {/* Camera Presets */}
-        <div className="flex items-center gap-1 rounded-md bg-[#0e1015] p-1">
+        <div className="flex items-center gap-1 rounded-md bg-[#0e1015] p-1 shrink-0">
           {CAMERA_PRESETS.map((cam) => (
             <button
               key={cam.id}
               type="button"
               onClick={() => onSelectCameraPreset(cam.id)}
-              className="rounded px-2 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[38px] sm:min-h-[32px] rounded px-2.5 py-1.5 text-xs font-medium text-lime-300 transition-colors hover:bg-lime-400/12 hover:text-lime-200 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {cam.label}
             </button>

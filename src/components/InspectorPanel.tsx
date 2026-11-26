@@ -10,6 +10,7 @@ import {
   Redo2,
   Plus,
   Move,
+  X,
 } from 'lucide-react';
 import {
   BlockingVolume,
@@ -42,6 +43,7 @@ interface InspectorPanelProps {
   onDeleteSelected: (id: string) => void;
   onUndo: () => void;
   onRedo: () => void;
+  onCloseMobile: () => void;
 }
 
 interface Vec3InputsProps {
@@ -53,7 +55,7 @@ interface Vec3InputsProps {
 }
 
 const AXIS_LABELS = ['X', 'Y', 'Z'] as const;
-const AXIS_COLORS = ['text-rose-400', 'text-emerald-400', 'text-sky-400'] as const;
+const AXIS_COLORS = ['text-rose-400', 'text-lime-400', 'text-sky-400'] as const;
 
 const Vec3Inputs: React.FC<Vec3InputsProps> = ({ label, value, step, min, onCommit }) => {
   const [draft, setDraft] = useState<[string, string, string]>([
@@ -81,7 +83,7 @@ const Vec3Inputs: React.FC<Vec3InputsProps> = ({ label, value, step, min, onComm
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-300">{label}</span>
+        <span className="text-xs font-medium text-lime-300">{label}</span>
       </div>
       <div className="grid grid-cols-3 gap-1.5">
         {AXIS_LABELS.map((axis, idx) => {
@@ -89,11 +91,12 @@ const Vec3Inputs: React.FC<Vec3InputsProps> = ({ label, value, step, min, onComm
           return (
             <label
               key={axis}
-              className="flex items-center gap-1 rounded border border-white/10 bg-[#0e1015] px-2 py-1 focus-within:border-amber-400/70"
+              className="flex items-center gap-1 rounded border border-lime-400/15 bg-[#0e1015] px-2 py-2 sm:py-1 focus-within:border-lime-400/75"
             >
               <span className={`text-[11px] font-semibold ${AXIS_COLORS[i]}`}>{axis}</span>
               <input
                 type="number"
+                inputMode="decimal"
                 step={step}
                 min={min}
                 value={draft[i]}
@@ -109,7 +112,7 @@ const Vec3Inputs: React.FC<Vec3InputsProps> = ({ label, value, step, min, onComm
                     (e.target as HTMLInputElement).blur();
                   }
                 }}
-                className="w-full min-w-0 bg-transparent text-right text-xs font-mono-tabular text-slate-100 outline-none"
+                className="w-full min-w-0 bg-transparent text-right text-xs font-mono-tabular text-lime-200 outline-none"
               />
             </label>
           );
@@ -136,7 +139,7 @@ function formatActionSummary(action: HistoryAction): {
     return {
       kind: 'Placement',
       detail: action.label,
-      badgeColor: 'text-emerald-300',
+      badgeColor: 'text-lime-300',
     };
   }
   if (action.type === 'transform') {
@@ -163,7 +166,7 @@ function formatActionSummary(action: HistoryAction): {
   return {
     kind: 'Map',
     detail: action.label,
-    badgeColor: 'text-slate-300',
+    badgeColor: 'text-lime-200',
   };
 }
 
@@ -182,63 +185,75 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onDeleteSelected,
   onUndo,
   onRedo,
+  onCloseMobile,
 }) => {
   if (!open) return null;
 
   const categories = Object.keys(CATEGORY_META) as VolumeCategory[];
 
   return (
-    <aside className="pointer-events-auto fixed right-4 top-16 z-20 flex max-h-[calc(100vh-140px)] w-80 flex-col rounded-lg border border-white/10 bg-[#151922]/95 shadow-2xl">
-      {/* Tabs */}
-      <div className="grid grid-cols-3 border-b border-white/10 p-1">
-        <button
-          type="button"
-          onClick={() => onChangeTab('config')}
-          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-            activeTab === 'config'
-              ? 'bg-white/12 text-white'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Sliders className="h-3.5 w-3.5" />
-          <span>Brush</span>
-        </button>
+    <aside className="pointer-events-auto fixed inset-x-2 bottom-20 z-30 flex max-h-[54vh] flex-col rounded-lg border border-lime-400/20 bg-[#151922]/96 shadow-2xl sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-16 sm:z-20 sm:max-h-[calc(100vh-140px)] sm:w-80">
+      {/* Tabs + Mobile Close */}
+      <div className="flex items-center border-b border-lime-400/15 p-1 gap-1">
+        <div className="grid flex-1 grid-cols-3 gap-0.5">
+          <button
+            type="button"
+            onClick={() => onChangeTab('config')}
+            className={`flex min-h-[36px] sm:min-h-[30px] items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              activeTab === 'config'
+                ? 'bg-lime-400/20 text-lime-200'
+                : 'text-lime-400/75 hover:text-lime-200'
+            }`}
+          >
+            <Sliders className="h-3.5 w-3.5" />
+            <span>Brush</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChangeTab('selected')}
+            className={`flex min-h-[36px] sm:min-h-[30px] items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              activeTab === 'selected'
+                ? 'bg-lime-400/20 text-lime-200'
+                : 'text-lime-400/75 hover:text-lime-200'
+            }`}
+          >
+            <Box className="h-3.5 w-3.5" />
+            <span>Selected</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChangeTab('history')}
+            className={`flex min-h-[36px] sm:min-h-[30px] items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              activeTab === 'history'
+                ? 'bg-lime-400/20 text-lime-200'
+                : 'text-lime-400/75 hover:text-lime-200'
+            }`}
+          >
+            <History className="h-3.5 w-3.5" />
+            <span>History ({undoStack.length})</span>
+          </button>
+        </div>
 
         <button
           type="button"
-          onClick={() => onChangeTab('selected')}
-          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-            activeTab === 'selected'
-              ? 'bg-white/12 text-white'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
+          onClick={onCloseMobile}
+          aria-label="Close inspector"
+          className="sm:hidden flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-lime-300 hover:bg-lime-400/15 cursor-pointer"
         >
-          <Box className="h-3.5 w-3.5" />
-          <span>Selected</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onChangeTab('history')}
-          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-            activeTab === 'history'
-              ? 'bg-white/12 text-white'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <History className="h-3.5 w-3.5" />
-          <span>History ({undoStack.length})</span>
+          <X className="h-4 w-4" />
         </button>
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-4">
         {activeTab === 'config' && (
           <>
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xs font-semibold text-slate-100">Placement Transform</h2>
-                <p className="text-[11px] text-slate-400">
+                <h2 className="text-xs font-semibold text-lime-200">Placement Transform</h2>
+                <p className="text-[11px] text-lime-400/75">
                   Applied to every new -1..+1 unit cube
                 </p>
               </div>
@@ -253,7 +268,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   })
                 }
                 title="Reset brush config"
-                className="rounded p-1.5 text-slate-400 hover:bg-white/8 hover:text-white cursor-pointer"
+                className="rounded p-2 sm:p-1.5 text-lime-400/80 hover:bg-lime-400/10 hover:text-lime-200 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -288,7 +303,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     ],
                   })
                 }
-                className="flex-1 rounded border border-white/10 bg-[#0e1015] py-1 text-[11px] font-medium text-slate-300 hover:border-white/25 hover:text-white cursor-pointer"
+                className="flex-1 min-h-[36px] sm:min-h-[28px] rounded border border-lime-400/15 bg-[#0e1015] py-1 text-[11px] font-medium text-lime-300 hover:border-lime-400/40 hover:text-lime-200 cursor-pointer"
               >
                 +45° Yaw
               </button>
@@ -304,7 +319,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     ],
                   })
                 }
-                className="flex-1 rounded border border-white/10 bg-[#0e1015] py-1 text-[11px] font-medium text-slate-300 hover:border-white/25 hover:text-white cursor-pointer"
+                className="flex-1 min-h-[36px] sm:min-h-[28px] rounded border border-lime-400/15 bg-[#0e1015] py-1 text-[11px] font-medium text-lime-300 hover:border-lime-400/40 hover:text-lime-200 cursor-pointer"
               >
                 +90° Yaw
               </button>
@@ -319,7 +334,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             />
 
             <div className="space-y-1.5 pt-1">
-              <span className="text-xs font-medium text-slate-300">Size Presets</span>
+              <span className="text-xs font-medium text-lime-300">Size Presets</span>
               <div className="grid grid-cols-2 gap-1.5">
                 {QUICK_SIZE_PRESETS.map((preset) => (
                   <button
@@ -328,7 +343,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     onClick={() =>
                       onChangeConfig({ ...placementConfig, scale: [...preset.scale] })
                     }
-                    className="rounded border border-white/10 bg-[#0e1015] px-2 py-1.5 text-left text-[11px] font-medium text-slate-300 transition-colors hover:border-amber-400/50 hover:text-white cursor-pointer"
+                    className="min-h-[36px] sm:min-h-[30px] rounded border border-lime-400/15 bg-[#0e1015] px-2 py-1.5 text-left text-[11px] font-medium text-lime-300 transition-colors hover:border-lime-400/50 hover:text-lime-200 cursor-pointer"
                   >
                     {preset.label}
                   </button>
@@ -336,8 +351,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </div>
 
-            <div className="space-y-1.5 border-t border-white/10 pt-3">
-              <span className="text-xs font-medium text-slate-300">Volume Type</span>
+            <div className="space-y-1.5 border-t border-lime-400/15 pt-3">
+              <span className="text-xs font-medium text-lime-300">Volume Type</span>
               <div className="grid grid-cols-2 gap-1.5">
                 {categories.map((cat) => {
                   const meta = CATEGORY_META[cat];
@@ -347,10 +362,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                       key={cat}
                       type="button"
                       onClick={() => onChangeConfig({ ...placementConfig, category: cat })}
-                      className={`flex items-center gap-2 rounded border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`flex min-h-[36px] sm:min-h-[32px] items-center gap-2 rounded border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'border-amber-400/70 bg-white/10 text-white'
-                          : 'border-white/10 bg-[#0e1015] text-slate-300 hover:border-white/25'
+                          ? 'border-lime-400/75 bg-lime-400/15 text-lime-200'
+                          : 'border-lime-400/15 bg-[#0e1015] text-lime-300 hover:border-lime-400/35'
                       }`}
                     >
                       <span
@@ -364,9 +379,9 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </div>
 
-            <div className="rounded border border-white/8 bg-[#0e1015] p-2.5 text-[11px] text-slate-400 font-mono-tabular">
+            <div className="rounded border border-lime-400/15 bg-[#0e1015] p-2.5 text-[11px] text-lime-400/80 font-mono-tabular">
               World size:{' '}
-              <span className="text-slate-200">
+              <span className="text-lime-200">
                 {(placementConfig.scale[0] * 2).toFixed(2)} ×{' '}
                 {(placementConfig.scale[1] * 2).toFixed(2)} ×{' '}
                 {(placementConfig.scale[2] * 2).toFixed(2)}
@@ -378,11 +393,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         {activeTab === 'selected' && (
           <>
             {!selectedVolume ? (
-              <div className="flex flex-col items-center justify-center py-10 text-center space-y-2">
-                <Move className="h-7 w-7 text-slate-600" />
-                <p className="text-xs font-medium text-slate-300">No volume selected</p>
-                <p className="text-[11px] text-slate-400 max-w-[220px]">
-                  Switch to Transform mode in the bottom dock and click any cube to edit its
+              <div className="flex flex-col items-center justify-center py-8 sm:py-10 text-center space-y-2">
+                <Move className="h-7 w-7 text-lime-500/40" />
+                <p className="text-xs font-medium text-lime-200">No volume selected</p>
+                <p className="text-[11px] text-lime-400/75 max-w-[220px]">
+                  Switch to Transform mode in the bottom dock and tap any cube to edit its
                   position, rotation, or scale.
                 </p>
               </div>
@@ -390,10 +405,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               <>
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-xs font-semibold text-slate-100">
+                    <h2 className="text-xs font-semibold text-lime-200">
                       {selectedVolume.name}
                     </h2>
-                    <p className="text-[11px] text-slate-400 font-mono-tabular">
+                    <p className="text-[11px] text-lime-400/75 font-mono-tabular">
                       {selectedVolume.id}
                     </p>
                   </div>
@@ -402,7 +417,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                       type="button"
                       onClick={() => onDuplicateSelected(selectedVolume)}
                       title="Duplicate volume"
-                      className="rounded p-1.5 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
+                      className="rounded p-2 sm:p-1.5 text-lime-300 hover:bg-lime-400/12 hover:text-lime-200 cursor-pointer"
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </button>
@@ -410,7 +425,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                       type="button"
                       onClick={() => onDeleteSelected(selectedVolume.id)}
                       title="Delete volume (Del)"
-                      className="rounded p-1.5 text-rose-400 hover:bg-rose-500/15 hover:text-rose-200 cursor-pointer"
+                      className="rounded p-2 sm:p-1.5 text-rose-400 hover:bg-rose-500/15 hover:text-rose-200 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -481,8 +496,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   }
                 />
 
-                <div className="space-y-1.5 border-t border-white/10 pt-3">
-                  <span className="text-xs font-medium text-slate-300">Volume Type</span>
+                <div className="space-y-1.5 border-t border-lime-400/15 pt-3">
+                  <span className="text-xs font-medium text-lime-300">Volume Type</span>
                   <div className="grid grid-cols-2 gap-1.5">
                     {categories.map((cat) => {
                       const meta = CATEGORY_META[cat];
@@ -499,10 +514,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                               cat
                             )
                           }
-                          className={`flex items-center gap-2 rounded border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                          className={`flex min-h-[36px] sm:min-h-[32px] items-center gap-2 rounded border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                             active
-                              ? 'border-amber-400/70 bg-white/10 text-white'
-                              : 'border-white/10 bg-[#0e1015] text-slate-300 hover:border-white/25'
+                              ? 'border-lime-400/75 bg-lime-400/15 text-lime-200'
+                              : 'border-lime-400/15 bg-[#0e1015] text-lime-300 hover:border-lime-400/35'
                           }`}
                         >
                           <span
@@ -523,13 +538,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         {activeTab === 'history' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-100">Action Stack</span>
+              <span className="text-xs font-semibold text-lime-200">Action Stack</span>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={onUndo}
                   disabled={undoStack.length === 0}
-                  className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#0e1015] px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/8 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded border border-lime-400/15 bg-[#0e1015] px-2.5 py-1 text-[11px] font-medium text-lime-200 hover:bg-lime-400/10 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
                 >
                   <Undo2 className="h-3 w-3" />
                   <span>Undo</span>
@@ -538,7 +553,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   type="button"
                   onClick={onRedo}
                   disabled={redoStack.length === 0}
-                  className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#0e1015] px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/8 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded border border-lime-400/15 bg-[#0e1015] px-2.5 py-1 text-[11px] font-medium text-lime-200 hover:bg-lime-400/10 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
                 >
                   <Redo2 className="h-3 w-3" />
                   <span>Redo</span>
@@ -548,16 +563,16 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
             {undoStack.length === 0 && redoStack.length === 0 ? (
               <div className="py-8 text-center">
-                <Plus className="mx-auto h-6 w-6 text-slate-600 mb-2" />
-                <p className="text-xs text-slate-400">
+                <Plus className="mx-auto h-6 w-6 text-lime-500/40 mb-2" />
+                <p className="text-xs text-lime-400/75">
                   Place, transform, or delete cubes to record undoable history steps.
                 </p>
               </div>
             ) : (
               <div className="space-y-1.5">
                 {redoStack.length > 0 && (
-                  <div className="space-y-1 pb-2 border-b border-white/10">
-                    <div className="text-[11px] font-medium text-slate-400">
+                  <div className="space-y-1 pb-2 border-b border-lime-400/15">
+                    <div className="text-[11px] font-medium text-lime-400/75">
                       Redo Queue ({redoStack.length})
                     </div>
                     {[...redoStack].reverse().map((act) => {
@@ -565,10 +580,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                       return (
                         <div
                           key={act.id}
-                          className="flex items-center justify-between rounded border border-dashed border-white/10 bg-[#0e1015]/60 px-2.5 py-1.5 text-xs opacity-65"
+                          className="flex items-center justify-between rounded border border-dashed border-lime-400/15 bg-[#0e1015]/60 px-2.5 py-1.5 text-xs opacity-65"
                         >
-                          <span className="truncate text-slate-300">{info.detail}</span>
-                          <span className="text-[11px] text-slate-500 ml-2 shrink-0">
+                          <span className="truncate text-lime-300">{info.detail}</span>
+                          <span className="text-[11px] text-lime-400/70 ml-2 shrink-0">
                             {info.kind}
                           </span>
                         </div>
@@ -579,7 +594,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
                 {undoStack.length > 0 && (
                   <div className="space-y-1">
-                    <div className="text-[11px] font-medium text-slate-400">
+                    <div className="text-[11px] font-medium text-lime-400/75">
                       Undo Stack ({undoStack.length})
                     </div>
                     {[...undoStack].reverse().map((act, idx) => {
@@ -589,11 +604,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                           key={act.id}
                           className={`flex items-center justify-between rounded border px-2.5 py-1.5 text-xs ${
                             idx === 0
-                              ? 'border-amber-400/40 bg-amber-500/10'
-                              : 'border-white/8 bg-[#0e1015]'
+                              ? 'border-lime-400/45 bg-lime-400/12'
+                              : 'border-lime-400/12 bg-[#0e1015]'
                           }`}
                         >
-                          <span className="truncate text-slate-100">{info.detail}</span>
+                          <span className="truncate text-lime-200">{info.detail}</span>
                           <span className={`text-[11px] ml-2 shrink-0 ${info.badgeColor}`}>
                             {info.kind}
                           </span>

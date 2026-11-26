@@ -73,22 +73,24 @@ export const JsonModal: React.FC<JsonModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Engine JSON Export and Import"
     >
-      <div className="flex max-h-[86vh] w-full max-w-2xl flex-col rounded-lg border border-white/12 bg-[#151922] shadow-2xl">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-lg border border-lime-400/20 bg-[#151922] shadow-2xl">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
-          <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold text-slate-100">Engine JSON Integration</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-lime-400/15 px-4 sm:px-5 py-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <h2 className="text-sm font-semibold text-lime-200">Engine JSON</h2>
             <div className="flex items-center gap-1 rounded-md bg-[#0e1015] p-0.5">
               <button
                 type="button"
                 onClick={() => setTab('export')}
-                className={`rounded px-2.5 py-1 text-xs font-medium cursor-pointer ${
-                  tab === 'export' ? 'bg-white/12 text-white' : 'text-slate-400 hover:text-white'
+                className={`min-h-[34px] rounded px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                  tab === 'export'
+                    ? 'bg-lime-400/20 text-lime-200'
+                    : 'text-lime-400/75 hover:text-lime-200'
                 }`}
               >
                 Export ({volumes.length})
@@ -96,8 +98,10 @@ export const JsonModal: React.FC<JsonModalProps> = ({
               <button
                 type="button"
                 onClick={() => setTab('import')}
-                className={`rounded px-2.5 py-1 text-xs font-medium cursor-pointer ${
-                  tab === 'import' ? 'bg-white/12 text-white' : 'text-slate-400 hover:text-white'
+                className={`min-h-[34px] rounded px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                  tab === 'import'
+                    ? 'bg-lime-400/20 text-lime-200'
+                    : 'text-lime-400/75 hover:text-lime-200'
                 }`}
               >
                 Import
@@ -109,7 +113,7 @@ export const JsonModal: React.FC<JsonModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded p-1 text-slate-400 hover:bg-white/8 hover:text-white cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded text-lime-300 hover:bg-lime-400/10 hover:text-lime-200 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -118,28 +122,28 @@ export const JsonModal: React.FC<JsonModalProps> = ({
         {/* Modal Body */}
         {tab === 'export' ? (
           <>
-            <div className="border-b border-white/10 bg-[#11141c] px-5 py-2.5 text-xs text-slate-400">
-              Natural cube space <span className="font-mono-tabular text-slate-200">[-1, 1]</span>{' '}
-              per axis · World half-extents match <span className="font-mono-tabular text-slate-200">scale</span> · Right-handed Y-up
+            <div className="border-b border-lime-400/15 bg-[#11141c] px-4 sm:px-5 py-2.5 text-xs text-lime-400/80">
+              Natural cube space <span className="font-mono-tabular text-lime-200">[-1, 1]</span>{' '}
+              per axis · World half-extents match <span className="font-mono-tabular text-lime-200">scale</span> · Right-handed Y-up
             </div>
-            <div className="flex-1 overflow-auto p-5">
-              <pre className="rounded-md border border-white/10 bg-[#0c0e13] p-4 text-xs font-mono-tabular text-slate-200 leading-relaxed overflow-x-auto">
+            <div className="flex-1 overflow-auto p-3 sm:p-5">
+              <pre className="rounded-md border border-lime-400/15 bg-[#0c0e13] p-3 sm:p-4 text-xs font-mono-tabular text-lime-300 leading-relaxed overflow-x-auto">
                 {exportJson}
               </pre>
             </div>
-            <div className="flex items-center justify-end gap-2 border-t border-white/10 px-5 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-lime-400/15 px-4 sm:px-5 py-3">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0e1015] px-3.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/8 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-lime-400/20 bg-[#0e1015] px-3.5 py-1.5 text-xs font-medium text-lime-200 hover:bg-lime-400/10 cursor-pointer"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-3.5 w-3.5 text-lime-300" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copied ? 'Copied' : 'Copy JSON'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-lime-400 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-lime-300 cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Download .json</span>
@@ -148,12 +152,12 @@ export const JsonModal: React.FC<JsonModalProps> = ({
           </>
         ) : (
           <>
-            <div className="flex-1 space-y-3 overflow-auto p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-300">
+            <div className="flex-1 space-y-3 overflow-auto p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-lime-300">
                   Paste exported blocking-volumes JSON or upload a `.json` file.
                 </p>
-                <label className="inline-flex items-center gap-1.5 rounded border border-white/12 bg-[#0e1015] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/8 cursor-pointer">
+                <label className="inline-flex min-h-[38px] items-center gap-1.5 rounded border border-lime-400/20 bg-[#0e1015] px-3 py-1.5 text-xs font-medium text-lime-200 hover:bg-lime-400/10 cursor-pointer">
                   <Upload className="h-3.5 w-3.5" />
                   <span>Load File</span>
                   <input
@@ -171,8 +175,8 @@ export const JsonModal: React.FC<JsonModalProps> = ({
                   setImportError(null);
                 }}
                 placeholder='{"format": "blocking-volumes-v1", "volumes": [...]}'
-                rows={12}
-                className="w-full rounded-md border border-white/10 bg-[#0c0e13] p-3 text-xs font-mono-tabular text-slate-200 outline-none focus:border-amber-400/70"
+                rows={10}
+                className="w-full rounded-md border border-lime-400/15 bg-[#0c0e13] p-3 text-xs font-mono-tabular text-lime-200 outline-none focus:border-lime-400/75"
               />
               {importError && (
                 <div className="flex items-center gap-2 rounded border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
@@ -181,11 +185,11 @@ export const JsonModal: React.FC<JsonModalProps> = ({
                 </div>
               )}
             </div>
-            <div className="flex items-center justify-end gap-2 border-t border-white/10 px-5 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-lime-400/15 px-4 sm:px-5 py-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-md border border-white/12 px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/8 cursor-pointer"
+                className="min-h-[40px] rounded-md border border-lime-400/20 px-3.5 py-1.5 text-xs font-medium text-lime-300 hover:bg-lime-400/10 cursor-pointer"
               >
                 Cancel
               </button>
@@ -193,7 +197,7 @@ export const JsonModal: React.FC<JsonModalProps> = ({
                 type="button"
                 onClick={handleImportSubmit}
                 disabled={!importText.trim()}
-                className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-40 cursor-pointer"
+                className="min-h-[40px] rounded-md bg-lime-400 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-lime-300 disabled:opacity-40 cursor-pointer"
               >
                 Import Map
               </button>
